@@ -1,0 +1,42 @@
+/* 1. Masukin Tailwind ke project */
+@import "tailwindcss";
+
+/* 2. Bikin "dark:" aktif kalau elemen <html> punya class "dark"
+      (default-nya Tailwind ngikutin setting HP, kita mau bisa di-toggle manual) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 3. Variabel warna (CSS variable). Mode terang = default */
+:root {
+  --bg: #F5F5F0;        /* background halaman, putih agak hangat */
+  --surface: #FFFFFF;   /* warna kartu */
+  --fg: #0A0A0A;        /* warna teks utama */
+  --muted: #6B6B6B;     /* teks abu-abu (keterangan) */
+  --line: #E4E4DE;      /* warna garis/border */
+}
+
+/* Kalau <html class="dark">, variabelnya diganti -> semua warna ikut ganti */
+.dark {
+  --bg: #0A0A0A;
+  --surface: #161616;
+  --fg: #F5F5F0;
+  --muted: #9A9A9A;
+  --line: #262626;
+}
+
+/* 4. Daftarin variabel tadi jadi warna Tailwind.
+      Hasilnya kita bisa nulis class: bg-bg, bg-surface, text-fg, text-muted, border-line, bg-lime, text-ink */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-lime: #C6F432;   /* aksen utama, sama di dua mode */
+  --color-ink: #0A0A0A;    /* hitam pekat, buat teks di atas lime */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
