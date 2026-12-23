@@ -20,9 +20,11 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
 
 ## Status
 - Cabang 1 (UI, data dummy): SELESAI. Halaman: Splash → Login → Beranda · Absen · Riwayat · Profil.
-- Cabang 2: belum mulai.
-- Cabang 3: belum mulai.
-- Target: minimal 50% project selesai sebelum Minggu 13 Des 2026.
+- Cabang 2: DILEWATI dulu (keputusan user 23 Des 2026), langsung ke cabang 3.
+- Cabang 3: SEDANG JALAN. Keputusan v1: login email + password (Supabase Auth), role karyawan aja, absen cuma catat jam masuk/pulang (tanpa GPS/selfie).
+  - 3.0 Migrasi Vite → Next.js: SELESAI (dikerjain Claude).
+  - 3.1 Connect Supabase (client browser + server) · 3.2 Auth email+password + proteksi halaman · 3.3 Tabel profiles + RLS · 3.4 Tabel absensi (masuk/pulang) · 3.5 Riwayat + ringkasan dari DB.
+- Target: 100% project selesai tanggal 30 Des 2026 (target lama 50% sebelum 13 Des 2026 sudah lewat).
 
 ## Design System
 - Hitam `#0A0A0A`: background utama
@@ -32,8 +34,8 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
 - Kontras teks wajib kebaca. Lime jangan dipakai buat teks panjang di atas putih.
 
 ## Stack & Level
-- Stack di repo sekarang: React 19 + Vite + Tailwind CSS v4 + React Router + Lucide icons. JavaScript (bukan TypeScript).
-- User juga kenal Next.js; rekomendasi stack boleh diberikan.
+- Stack di repo sekarang: Next.js 16 (App Router, folder src/app) + React 19 + Tailwind CSS v4 (via PostCSS) + Lucide icons + Supabase (@supabase/ssr). JavaScript (bukan TypeScript).
+- Env di .env: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.
 - Platform: belum ditentukan (web / mobile / PWA).
 - Level user: beginner banget, belum pernah bikin backend. Masih lemah di function dan OOP. Lebih cepat belajar lewat praktik + hint.
 - Waktu belajar: tentatif, diusahakan minimal 1 jam per hari.
@@ -55,5 +57,6 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
 
 ## Perintah
 - `npm install` — pasang library
-- `npm run dev` — jalanin di http://localhost:5173
+- `npm run dev` — jalanin di http://localhost:3000
 - `npm run build` — bikin versi jadi
+- `npm start` — jalanin versi jadi

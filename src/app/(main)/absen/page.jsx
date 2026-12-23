@@ -1,14 +1,16 @@
+'use client'
+
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useRouter } from 'next/navigation'
 import { Camera, CheckCircle2, MapPin, RotateCcw, ScanFace } from 'lucide-react'
-import Button from '../components/Button.jsx'
-import Card from '../components/Card.jsx'
-import { outlet, shiftHariIni } from '../data/dummy.js'
+import Button from '../../../components/Button.jsx'
+import Card from '../../../components/Card.jsx'
+import { outlet, shiftHariIni } from '../../../data/dummy.js'
 
 // Halaman Absen (DUMMY). Kamera & GPS beneran nanti di cabang 2.
 // Alurnya kita bikin pakai "tahap": 'kamera' -> 'preview' -> 'sukses'
 export default function Absen() {
-  const navigate = useNavigate()
+  const router = useRouter()
   const [tahap, setTahap] = useState('kamera')
   const jarakDummy = 24 // pura-puranya karyawan 24 meter dari outlet
   const dalamRadius = jarakDummy <= outlet.radiusMeter // true / false
@@ -24,7 +26,7 @@ export default function Absen() {
         </div>
         <h1 className="mt-6 text-3xl font-extrabold">Absen berhasil!</h1>
         <p className="mt-2 text-muted">Tercatat masuk jam <b className="text-fg">{jam}</b> di {outlet.nama}.</p>
-        <Button className="mt-10" onClick={() => navigate('/home')}>Balik ke Beranda</Button>
+        <Button className="mt-10" onClick={() => router.push('/home')}>Balik ke Beranda</Button>
       </div>
     )
   }

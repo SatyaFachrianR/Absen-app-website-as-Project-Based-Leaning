@@ -1,12 +1,14 @@
+'use client'
+
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useRouter } from 'next/navigation'
 import { Check, Eye, EyeOff, Lock, Mail } from 'lucide-react'
-import Button from '../components/Button.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
+import Button from '../../components/Button.jsx'
+import ThemeToggle from '../../components/ThemeToggle.jsx'
 
 // Halaman Login (TAMPILAN AJA). Cek email/password beneran nanti di cabang 3.
 export default function Login() {
-  const navigate = useNavigate()
+  const router = useRouter()
 
   // State = "ingatan" komponen. Setiap state berubah, tampilan ikut di-update.
   const [email, setEmail] = useState('')
@@ -16,7 +18,7 @@ export default function Login() {
   // Function yang jalan pas form di-submit (tombol Masuk ditekan)
   function handleSubmit(e) {
     e.preventDefault() // cegah browser reload halaman (kebiasaan bawaan form)
-    navigate('/home')  // sementara langsung masuk, belum dicek
+    router.push('/home')  // sementara langsung masuk, belum dicek
   }
 
   return (

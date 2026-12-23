@@ -1,7 +1,9 @@
+'use client'
+
 import { useState } from 'react'
-import Card from '../components/Card.jsx'
-import StatusBadge from '../components/StatusBadge.jsx'
-import { riwayat } from '../data/dummy.js'
+import Card from '../../../components/Card.jsx'
+import StatusBadge from '../../../components/StatusBadge.jsx'
+import { riwayat } from '../../../data/dummy.js'
 
 const filterList = ['semua', 'hadir', 'telat', 'izin']
 

@@ -33,7 +33,7 @@
   --color-line: var(--line);
   --color-lime: #C6F432;   /* aksen utama, sama di dua mode */
   --color-ink: #0A0A0A;    /* hitam pekat, buat teks di atas lime */
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {

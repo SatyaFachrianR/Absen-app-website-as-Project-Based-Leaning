@@ -1,10 +1,12 @@
+'use client'
+
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import { ArrowUpRight, Clock, FileText, LogIn, LogOut, MapPin, Palmtree, Timer, Wallet } from 'lucide-react'
-import Card from '../components/Card.jsx'
-import StatusBadge from '../components/StatusBadge.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
-import { menuCepat, riwayat, ringkasanBulanIni, shiftHariIni, user } from '../data/dummy.js'
+import Card from '../../../components/Card.jsx'
+import StatusBadge from '../../../components/StatusBadge.jsx'
+import ThemeToggle from '../../../components/ThemeToggle.jsx'
+import { menuCepat, riwayat, ringkasanBulanIni, shiftHariIni, user } from '../../../data/dummy.js'
 
 // "Kamus" nama icon (teks) -> komponen icon aslinya
 const daftarIcon = { FileText, Palmtree, Timer, Wallet }
@@ -55,7 +57,7 @@ export default function Home() {
         </div>
 
         <Link
-          to="/absen"
+          href="/absen"
           className="mt-6 flex items-center justify-between rounded-2xl bg-lime px-5 py-4 font-bold text-ink transition active:scale-[0.98]"
         >
           {absenHariIni.masuk ? 'Absen Pulang' : 'Absen Masuk'}
@@ -108,7 +110,7 @@ export default function Home() {
       <div>
         <div className="mb-3 flex items-center justify-between">
           <p className="font-bold">Absen terakhir</p>
-          <Link to="/riwayat" className="text-sm font-semibold text-muted hover:text-fg">Lihat semua</Link>
+          <Link href="/riwayat" className="text-sm font-semibold text-muted hover:text-fg">Lihat semua</Link>
         </div>
         <div className="flex flex-col gap-2">
           {/* .slice(1, 4) = ambil data ke-2 sampai ke-4 (yang hari ini udah ditampilin di atas) */}

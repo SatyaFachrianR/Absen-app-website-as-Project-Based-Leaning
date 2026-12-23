@@ -1,17 +1,19 @@
+'use client'
+
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useRouter } from 'next/navigation'
 import { Check } from 'lucide-react'
 
 // Halaman pembuka: tampil logo 2 detik, lalu pindah ke Login
 export default function Splash() {
-  const navigate = useNavigate() // alat buat pindah halaman lewat kode
+  const router = useRouter() // alat buat pindah halaman lewat kode
 
   useEffect(() => {
     // setTimeout = "jalankan function ini setelah 2000 milidetik (2 detik)"
-    const timer = setTimeout(() => navigate('/login'), 2000)
+    const timer = setTimeout(() => router.push('/login'), 2000)
     // Bersih-bersih: kalau halaman ditutup duluan, batalin timer-nya
     return () => clearTimeout(timer)
-  }, [navigate])
+  }, [router])
 
   return (
     <div className="grid min-h-screen place-items-center bg-ink text-white">
@@ -24,7 +26,7 @@ export default function Splash() {
           <p className="mt-1 text-sm text-white/50">Absen outlet, tanpa ribet</p>
         </div>
       </div>
-      <p className="absolute bottom-8 text-xs text-white/30">v0.1 · Cabang 1 (UI)</p>
+      <p className="absolute bottom-8 text-xs text-white/30">v0.2 · Cabang 3 (Backend)</p>
     </div>
   )
 }

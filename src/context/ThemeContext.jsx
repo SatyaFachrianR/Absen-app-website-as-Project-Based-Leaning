@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, useEffect, useState } from 'react'
 
 // Context = "papan pengumuman" yang bisa dibaca semua komponen
@@ -5,9 +7,16 @@ import { createContext, useContext, useEffect, useState } from 'react'
 const ThemeContext = createContext(null)
 
 export function ThemeProvider({ children }) {
-  // State "theme": isinya 'dark' atau 'light'.
-  // Nilai awal diambil dari localStorage (memori browser), kalau kosong pakai 'dark'.
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark')
+  // State "theme": isinya 'dark' atau 'light'. Awalnya 'dark'.
+  // localStorage (memori browser) cuma ada di browser, bukan di server Next,
+  // jadi dibaca di useEffect (yang cuma jalan di browser).
+  const [theme, setTheme] = useState('dark')
+
+  // Jalan sekali pas app muncul: ambil tema yang pernah disimpan
+  useEffect(() => {
+    const tersimpan = localStorage.getItem('theme')
+    if (tersimpan) setTheme(tersimpan)
+  }, [])
 
   // useEffect = "kerjain ini SETIAP kali theme berubah"
   useEffect(() => {

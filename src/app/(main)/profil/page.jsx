@@ -1,11 +1,13 @@
-import { useNavigate } from 'react-router-dom'
+'use client'
+
+import { useRouter } from 'next/navigation'
 import { Bell, Briefcase, ChevronRight, HelpCircle, LogOut, Mail, Moon, Phone, Store } from 'lucide-react'
-import Card from '../components/Card.jsx'
-import { useTheme } from '../context/ThemeContext.jsx'
-import { user } from '../data/dummy.js'
+import Card from '../../../components/Card.jsx'
+import { useTheme } from '../../../context/ThemeContext.jsx'
+import { user } from '../../../data/dummy.js'
 
 export default function Profil() {
-  const navigate = useNavigate()
+  const router = useRouter()
   const { theme, toggleTheme } = useTheme()
 
   // Data info diatur jadi array biar tinggal di-.map()
@@ -61,7 +63,7 @@ export default function Profil() {
       </Card>
 
       <button
-        onClick={() => navigate('/login')}
+        onClick={() => router.push('/login')}
         className="flex items-center justify-center gap-2 rounded-2xl border border-red-500/40 py-4 font-semibold text-red-500 hover:bg-red-500/10"
       >
         <LogOut size={18} /> Keluar
