@@ -5,12 +5,22 @@ const warna = {
   telat: 'bg-amber-400 text-ink',
   izin: 'bg-sky-400 text-ink',
   alpha: 'bg-red-500 text-white',
+  // status pengajuan
+  pending: 'bg-neutral-400 text-ink',
+  ok: 'bg-lime text-ink',
+  tolak: 'bg-red-500 text-white',
+}
+
+// Tulisan yang ditampilin. Yang nggak ada di sini, tampil apa adanya.
+const label = {
+  ok: 'disetujui',
+  tolak: 'ditolak',
 }
 
 export default function StatusBadge({ status }) {
   return (
     <span className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${warna[status]}`}>
-      {status}
+      {label[status] ?? status}
     </span>
   )
 }
