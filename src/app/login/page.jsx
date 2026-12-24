@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation'
 import { Check, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import Button from '../../components/Button.jsx'
 import ThemeToggle from '../../components/ThemeToggle.jsx'
+import { createClient } from '../../lib/supabase/client.js'
 
-// Halaman Login (TAMPILAN AJA). Cek email/password beneran nanti di cabang 3.
+// Halaman Login: email + password dicek beneran ke Supabase Auth.
 export default function Login() {
   const router = useRouter()
 
@@ -14,11 +15,28 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [lihatPassword, setLihatPassword] = useState(false)
+  const [pesanError, setPesanError] = useState('') // teks merah kalau login gagal
+  const [loading, setLoading] = useState(false)    // true = lagi nunggu jawaban Supabase
 
-  // Function yang jalan pas form di-submit (tombol Masuk ditekan)
-  function handleSubmit(e) {
+  // Function yang jalan pas form di-submit (tombol Masuk ditekan).
+  // async = di dalamnya ada "await" (nunggu jawaban dari internet).
+  async function handleSubmit(e) {
     e.preventDefault() // cegah browser reload halaman (kebiasaan bawaan form)
-    router.push('/home')  // sementara langsung masuk, belum dicek
+    setPesanError('')
+    setLoading(true)
+
+    const supabase = createClient()
+    // Kirim email + password ke Supabase. Hasilnya object { data, error }.
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+
+    setLoading(false)
+    if (error) {
+      setPesanError('Email atau password salah.')
+      return // stop di sini, jangan pindah halaman
+    }
+
+    router.push('/home')
+    router.refresh() // minta server baca ulang cookie sesi yang baru
   }
 
   return (
@@ -76,7 +94,12 @@ export default function Login() {
           Lupa password?
         </button>
 
-        <Button type="submit" className="mt-4">Masuk</Button>
+        {/* Muncul cuma kalau pesanError ada isinya */}
+        {pesanError && <p className="text-sm font-semibold text-red-500">{pesanError}</p>}
+
+        <Button type="submit" className="mt-4" disabled={loading}>
+          {loading ? 'Ngecek...' : 'Masuk'}
+        </Button>
       </form>
 
       <p className="mt-auto pt-10 text-center text-sm text-muted">

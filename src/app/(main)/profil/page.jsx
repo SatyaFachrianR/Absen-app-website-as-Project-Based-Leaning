@@ -5,10 +5,19 @@ import { Bell, Briefcase, ChevronRight, HelpCircle, LogOut, Mail, Moon, Phone, S
 import Card from '../../../components/Card.jsx'
 import { useTheme } from '../../../context/ThemeContext.jsx'
 import { user } from '../../../data/dummy.js'
+import { createClient } from '../../../lib/supabase/client.js'
 
 export default function Profil() {
   const router = useRouter()
   const { theme, toggleTheme } = useTheme()
+
+  // Logout: hapus sesi di Supabase + cookie, terus balik ke /login
+  async function keluar() {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    router.push('/login')
+    router.refresh()
+  }
 
   // Data info diatur jadi array biar tinggal di-.map()
   const info = [
@@ -63,7 +72,7 @@ export default function Profil() {
       </Card>
 
       <button
-        onClick={() => router.push('/login')}
+        onClick={keluar}
         className="flex items-center justify-center gap-2 rounded-2xl border border-red-500/40 py-4 font-semibold text-red-500 hover:bg-red-500/10"
       >
         <LogOut size={18} /> Keluar

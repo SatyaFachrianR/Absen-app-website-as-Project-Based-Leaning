@@ -19,7 +19,7 @@ Keputusan versi pertama:
 | 3.0 | Migrasi Vite → Next.js | UI lama jalan di Next | App Router, `'use client'`, route group |
 | 3.1 | Connect Supabase | Halaman tes bilang "Konek!" | env variable, client, cookie |
 | 3.2 | Login email + password | Login/logout beneran, halaman dikunci | Auth, session, proxy |
-| 3.3 | Tabel `profiles` + RLS | Profil diambil dari DB | tabel, kolom, foreign key, RLS |
+| 3.3 | Tabel `karyawan` + RLS (tabel udah ada) | Profil diambil dari DB | tabel, kolom, foreign key, RLS |
 | 3.4 | Tabel `absensi` | Tombol absen nyimpan ke DB | insert, update, timestamp |
 | 3.5 | Riwayat + ringkasan dari DB | Data dummy hilang | select, filter, order |
 

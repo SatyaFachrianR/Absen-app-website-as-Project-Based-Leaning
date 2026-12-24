@@ -23,7 +23,10 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
 - Cabang 2: DILEWATI dulu (keputusan user 23 Des 2026), langsung ke cabang 3.
 - Cabang 3: SEDANG JALAN. Keputusan v1: login email + password (Supabase Auth), role karyawan aja, absen cuma catat jam masuk/pulang (tanpa GPS/selfie).
   - 3.0 Migrasi Vite → Next.js: SELESAI (dikerjain Claude).
-  - 3.1 Connect Supabase (client browser + server) · 3.2 Auth email+password + proteksi halaman · 3.3 Tabel profiles + RLS · 3.4 Tabel absensi (masuk/pulang) · 3.5 Riwayat + ringkasan dari DB.
+  - Skema DB SELESAI (migration erd_awal_absensi): kantor, shift, karyawan (id = auth.users.id, tanpa password_hash), absensi, pengajuan, payroll.
+  - 3.1–3.3 SELESAI 24 Des 2026, dikerjain Claude atas permintaan user (user minta Claude yang bikin + tiap langkah dijelasin di Notion: apa, kenapa, kenapa bukan cara lain). Isi: src/lib/supabase/{client,server}.js, src/proxy.js (kunci halaman), login/logout signInWithPassword/signOut, seed 1 kantor + 2 shift, trigger buat_karyawan_baru, GRANT eksplisit (project ini nggak auto-grant), RLS select data sendiri + insert pengajuan pending, RPC absen_masuk()/absen_pulang() (security definer, jam & telat dihitung server; absensi sengaja tanpa policy insert/update).
+  - Catatan Notion: halaman anak "Cabang 3: Backend langkah demi langkah" di bawah "Dokumentasi Pribadi: hadir. (App Absen)".
+  - SISA: 3.4 tombol absen panggil supabase.rpc · 3.5 Beranda/Riwayat/Profil baca data asli (ganti dummy.js).
 - Target: 100% project selesai tanggal 30 Des 2026 (target lama 50% sebelum 13 Des 2026 sudah lewat).
 
 ## Design System
