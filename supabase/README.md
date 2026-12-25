@@ -9,6 +9,8 @@ Satu file = satu langkah. Urutannya ikut nama file (angka di depan = tanggal & j
 | `20261224045532_auth_trigger_seed_rls_rpc_absen.sql` | Data awal (1 outlet, 2 shift), trigger akun baru → baris `karyawan`, function `absen_masuk()` / `absen_pulang()` |
 | `20261224045604_grant_akses_tabel.sql` | GRANT: role mana boleh baca/tulis tabel mana |
 | `20261225045609_admin_harikerja_shift_malam.sql` | Hari kerja per shift, role admin, approval pengajuan, shift lewat tengah malam |
+| `20261225120000_jadwal_libur_gps_lembur_cuti_payroll.sql` | Rotasi shift, libur, GPS, approval lembur, jatah cuti, koreksi absen, payroll |
+| `20261225120100_cron_tutup_absen.sql` | Jadwal tiap 15 menit: tutup absen yang lupa pulang (extension `pg_cron`) |
 
 ## Bikin ulang database di project Supabase baru
 
@@ -16,12 +18,26 @@ Satu file = satu langkah. Urutannya ikut nama file (angka di depan = tanggal & j
 2. Jalanin isi file di atas **satu per satu, urut dari atas**.
 3. Isi `.env` pakai URL & publishable key project baru (**Project Settings → API Keys**).
 
-## Nambah karyawan / admin
+## Matiin pendaftaran umum
 
-- Karyawan baru: Dashboard → **Authentication → Users → Add user** (centang auto confirm).
-  Baris di tabel `karyawan` kebikin otomatis oleh trigger `saat_user_baru_daftar`.
-- Ganti nama: `update public.karyawan set nama = 'Budi' where email = 'budi@contoh.com';`
-- Jadiin admin: `update public.karyawan set role = 'admin' where email = 'budi@contoh.com';`
-- Ganti shift: `update public.karyawan set shift_id = 2 where email = 'budi@contoh.com';`
+Dashboard → **Authentication → Sign In / Providers** → matiin **Allow new users to sign up**.
+Bawaannya nyala, artinya siapa pun yang punya publishable key (kelihatan di browser) bisa daftar jadi karyawan. Admin tetap bisa bikin akun dari app.
+
+## Nambah karyawan
+
+Dari app: **Admin → Karyawan → Tambah karyawan** (butuh `SUPABASE_SECRET_KEY`).
+
+Admin pertama dibikin manual: Dashboard → **Authentication → Users → Add user** (centang auto confirm), terus:
+
+```sql
+update public.karyawan set role = 'admin' where email = 'email-admin';
+```
+
+## Ganti tarif & aturan
+
+```sql
+update public.pengaturan
+set potongan_telat_per_menit = 5000, upah_lembur_per_jam = 25000, jatah_cuti_tahunan = 12, batas_pulang_jam = 6;
+```
 
 Data demo (akun Rina & Admin + absen Desember) sengaja **nggak** ada di sini: itu data tes, bukan struktur.
