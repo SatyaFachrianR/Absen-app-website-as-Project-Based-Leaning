@@ -37,12 +37,13 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
     - Catatan Notion: halaman anak "Panduan teknis hadir." (per topik, bukan per cabang — permintaan user).
   - Fase 2, 25 Des 2026 (dikerjain Claude; user pilih "Claude ngoding + dokumentasi", tujuan app: portofolio):
     - Aturan dari user: upah Rp150.000/hari, telat −Rp5.000/menit, lembur Rp25.000/jam & harus disetujui, alpha nggak dibayar, rotasi shift mingguan, lupa pulang ditutup otomatis di jam shift tanpa lembur, libur diisi admin, cuti 12 hari/tahun, login nomor HP atau email, notifikasi, di luar radius tetap boleh tapi ditandai.
-    - Asumsi Claude (belum dikonfirmasi user): potongan telat maks upah sehari; sakit & cuti disetujui dibayar, izin & libur nggak; cuti dihitung hari kerja; absen pulang diterima sampai 6 jam setelah shift; notifikasi baru di dalam app (pengingat di Beranda, angka di menu Admin), belum push.
+    - Asumsi Claude (belum dikonfirmasi user): potongan telat maks upah sehari; sakit & cuti disetujui dibayar, izin & libur nggak; cuti dihitung hari kerja; absen pulang diterima sampai 6 jam setelah shift; notifikasi baru di dalam app (pengingat di Beranda, angka di menu Admin), plus push notification.
     - Semua aturan ada di database: kalender(), rekap_gaji(), status_absen(), tutup_payroll(), sisa_cuti(), koreksi_absen(). Angka tarif di tabel pengaturan. src/lib/harian.js dihapus.
     - Halaman baru: /gaji, /admin/{karyawan,karyawan/[id],jadwal,gaji,libur,outlet}. PWA: manifest.js, public/sw.js, offline.html.
-    - Tes: `npm test` 37 lulus (PGlite), E2E 45/45 di Postgres + PostgREST lokal. BELUM dites di Supabase asli.
+    - Tes: `npm test` 52 lulus (PGlite), E2E 45/45 + 21/21 di Postgres + PostgREST lokal (push beneran lewat Edge). BELUM dites di Supabase asli.
+    - Tambahan (user: "bikin yg belum ada"): foto surat dokter (bucket private surat-dokter, nggak wajib), absen offline (localStorage hadir-antrean + public/offline.html, RPC kirim_absen_offline, jam masuk offline dicek admin; ditolak = pakai jam nyampe server), push notification (tabel notifikasi = outbox, pg_cron + pg_net -> /api/notifikasi -> web-push).
     - Dokumentasi: docs/PANDUAN-FASE-2.md (Notion & Supabase MCP putus waktu dikerjain).
-  - SISA: jalanin 2 migration fase 2 di Supabase, pasang SUPABASE_SECRET_KEY, matiin signup publik, pindahin dokumentasi ke Notion, deploy Vercel (butuh akun user). Nggak dikerjain: foto surat dokter, mode offline, push notification.
+  - SISA: jalanin 4 migration 25 Des (120000, 120100, 170000, 170100) di Supabase, pasang SUPABASE_SECRET_KEY, matiin signup publik, pindahin dokumentasi ke Notion, deploy Vercel (butuh akun user), isi vault notif_url & notif_rahasia setelah deploy.
 - Target: 100% project selesai tanggal 30 Des 2026 (target lama 50% sebelum 13 Des 2026 sudah lewat).
 
 ## Design System
@@ -56,7 +57,7 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
 
 ## Stack & Level
 - Stack di repo sekarang: Next.js 16 (App Router, folder src/app) + React 19 + Tailwind CSS v4 (via PostCSS) + Lucide icons + Supabase (@supabase/ssr). JavaScript (bukan TypeScript).
-- Env di .env: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY (server aja, jangan pernah dikasih NEXT_PUBLIC_).
+- Env di .env: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, CRON_SECRET (SUPABASE_SECRET_KEY, VAPID_PRIVATE_KEY, CRON_SECRET cuma buat server, jangan pernah dikasih NEXT_PUBLIC_).
 - Platform: web + PWA.
 - Level user: beginner banget, belum pernah bikin backend. Masih lemah di function dan OOP. Lebih cepat belajar lewat praktik + hint.
 - Waktu belajar: tentatif, diusahakan minimal 1 jam per hari.

@@ -11,6 +11,8 @@ Satu file = satu langkah. Urutannya ikut nama file (angka di depan = tanggal & j
 | `20261225045609_admin_harikerja_shift_malam.sql` | Hari kerja per shift, role admin, approval pengajuan, shift lewat tengah malam |
 | `20261225120000_jadwal_libur_gps_lembur_cuti_payroll.sql` | Rotasi shift, libur, GPS, approval lembur, jatah cuti, koreksi absen, payroll |
 | `20261225120100_cron_tutup_absen.sql` | Jadwal tiap 15 menit: tutup absen yang lupa pulang (extension `pg_cron`) |
+| `20261225170000_surat_offline_notifikasi.sql` | Foto surat dokter (Storage), absen offline, tabel & trigger notifikasi |
+| `20261225170100_cron_notifikasi.sql` | Tiap menit: bikin pengingat & manggil server pengirim notifikasi (`pg_net`) |
 
 ## Bikin ulang database di project Supabase baru
 
@@ -32,6 +34,17 @@ Admin pertama dibikin manual: Dashboard → **Authentication → Users → Add u
 ```sql
 update public.karyawan set role = 'admin' where email = 'email-admin';
 ```
+
+## Nyalain notifikasi
+
+Jalanin sekali setelah deploy. Ganti dua nilainya, dan jangan simpan query ini di repo:
+
+```sql
+select vault.create_secret('https://ALAMAT-APP/api/notifikasi', 'notif_url');
+select vault.create_secret('ISI-CRON_SECRET', 'notif_rahasia');
+```
+
+Cek hasil kirimannya: `select status_code, content from net._http_response order by id desc limit 5;`
 
 ## Ganti tarif & aturan
 

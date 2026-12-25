@@ -171,9 +171,9 @@ Pegangannya: pakai *invoker* kalau bisa, *definer* cuma kalau kepaksa.
 ## 13. PWA: bisa di-install di HP
 
 - **Manifest** (`src/app/manifest.js`): nama, ikon, warna.
-- **Service worker** (`public/sw.js`): script di belakang layar yang nampilin halaman "lagi offline" kalau internet mati.
+- **Service worker** (`public/sw.js`): script di belakang layar yang nampilin halaman absen offline kalau internet mati (bagian 15) dan nerima notifikasi (bagian 17).
 
-**Kenapa halamannya nggak disimpen buat offline?** Isinya absen dan gaji. HP outlet sering dipakai gantian, dan data orang sebelumnya nggak boleh kebuka.
+**Kenapa Beranda, Riwayat, dan Gaji nggak disimpen buat offline?** Isinya absen dan gaji. HP outlet sering dipakai gantian, dan data orang sebelumnya nggak boleh kebuka.
 
 **Kenapa nggak bikin app Android/iOS?** Butuh bahasa atau framework lain, akun developer berbayar, dan review toko aplikasi. PWA pakai kode yang sama.
 
@@ -200,7 +200,61 @@ Jalanin sendiri: `npm test`. Tes E2E belum ada di repo, dijalanin terpisah waktu
 
 ---
 
-## 15. Yang harus lu lakuin sendiri
+## 15. Absen offline
+
+**Apa.** Internet mati → absen disimpen di HP (`localStorage`) → internet nyala → dikirim otomatis waktu app dibuka.
+
+**Masalah utamanya: jam siapa yang dipakai?** Biasanya jam server. Offline nggak bisa nanya server, jadi kepaksa pakai jam HP, dan jam HP bisa dimundurin. Pengamannya 3 lapis:
+
+1. **Koreksi selisih jam.** Waktu ngirim, HP ikut ngirim jamnya *sekarang*. Server ngebandingin sama jamnya sendiri. HP lebih lambat 2 jam berarti jam absennya digeser 2 jam juga.
+2. **Batas 2 hari.** Lewat itu harus lewat koreksi admin.
+3. **Dicek admin.** Lapis 1 bisa ditembus kalau jam HP dimundurin pas absen, terus dibenerin sebelum ngirim. Makanya admin lihat dua jam: yang diaku dan yang nyampe server. Kalau ditolak, yang dipakai jam nyampe server.
+
+**Idempotent** = diulang berkali-kali, hasilnya tetap sama. Sinyal jelek bisa bikin data nyampe, tapi jawabannya ilang di jalan. HP nyangka gagal, terus ngirim lagi. Database ngenalin kiriman ulang dan balikin data yang udah ada, jadi absennya nggak dobel.
+
+**Kenapa halaman offline-nya HTML biasa, bukan React?** Halaman React di app ini dibikin server. Internet mati, server nggak bisa dihubungi. `public/offline.html` disimpen di HP sejak awal, jadi selalu kebuka.
+
+---
+
+## 16. Foto surat dokter
+
+**Apa.** Filenya di **Supabase Storage** (tempat nyimpen file), tabel `pengajuan` cuma nyimpen alamatnya.
+
+**Kenapa nggak dimasukin ke tabel aja?** Foto ratusan KB bikin tabel berat, padahal daftar pengajuan sering dibuka tanpa perlu lihat fotonya.
+
+**Pengamannya.** Surat dokter itu data kesehatan:
+
+- Bucket (folder besar) dibikin **private**, jadi tau alamatnya aja nggak cukup.
+- Karyawan cuma bisa upload ke folder dengan ID-nya sendiri. Yang bisa baca cuma dia dan admin.
+- Admin bukanya lewat *signed URL*: alamat sementara yang mati setelah 60 detik.
+- Foto digambar ulang di *canvas* sebelum di-upload. Ukurannya jadi kecil, dan data tersembunyi di foto (lokasi GPS, tipe HP) ikut kebuang.
+
+---
+
+## 17. Notifikasi HP (*Web Push*)
+
+**Alurnya:**
+
+1. Karyawan nyalain saklar di Profil. Browser ngasih "alamat push", disimpen di `push_langganan`.
+2. Ada kejadian (pengajuan baru, lembur disetujui, 15 menit sebelum shift). Database nulis 1 baris ke tabel `notifikasi`.
+3. Tiap menit `pg_cron` ngecek. Ada isinya → manggil `/api/notifikasi` di server Next.
+4. Server Next ngirim ke server push Google/Apple/Microsoft, terus diterusin ke HP.
+5. Service worker nampilin notifikasinya, biarpun app ditutup.
+
+**Kenapa ditulis ke tabel dulu, nggak langsung dikirim?** Namanya pola ***outbox***. Kalau server push lagi mati, karyawan tetap bisa absen. Nyimpen absen nggak boleh gagal cuma gara-gara notifikasi.
+
+**Hal keamanan yang menarik:**
+
+- **SSRF**: server kita ngirim request ke alamat yang dikasih user. Kalau bebas, orang bisa nyuruh server nembak alamat internal. Makanya database cuma nerima alamat server push resmi.
+- **`CRON_SECRET`**: `/api/notifikasi` kebuka buat umum, jadi yang manggil harus bawa kata sandi.
+- **Vault**: brankas di database buat nyimpen rahasia itu, jadi nggak ketulis di file migration.
+- **Isi notifikasi** nggak nyebut "sakit", soalnya kebaca di layar terkunci.
+
+**Batasannya.** Di iPhone cuma jalan kalau app-nya udah di-install ke layar utama.
+
+---
+
+## 18. Yang harus lu lakuin sendiri
 
 Urut, jangan dilompatin.
 
@@ -208,9 +262,12 @@ Urut, jangan dilompatin.
 
 1. Supabase Dashboard → **SQL Editor** → New query.
 2. Paste isi `supabase/migrations/20261225120000_jadwal_libur_gps_lembur_cuti_payroll.sql`, klik **Run**, tunggu sukses.
-3. Query baru, paste `supabase/migrations/20261225120100_cron_tutup_absen.sql`, klik **Run**.
+3. Ulangi buat 3 file berikutnya, **urut**, satu-satu:
+   - `20261225120100_cron_tutup_absen.sql`
+   - `20261225170000_surat_offline_notifikasi.sql`
+   - `20261225170100_cron_notifikasi.sql`
 
-Jangan dijalanin dua kali. Kalau file pertama error, stop dulu dan simpan pesan error-nya.
+Tiap file cuma sekali. Kalau ada yang error, stop dulu dan simpan pesan error-nya.
 
 ### b. Matiin pendaftaran umum
 
@@ -236,9 +293,20 @@ Login admin → **Outlet** → "Pakai lokasi gua sekarang" → simpan. Terus cob
 
 1. Push branch ke GitHub.
 2. vercel.com → login pakai GitHub → **Add New → Project** → pilih repo ini.
-3. **Environment Variables**: masukin 3 nama yang sama kayak di `.env`.
+3. **Environment Variables**: masukin semua nama & nilai yang ada di `.env` (6 biji).
 4. Vercel ngejadiin branch `main` sebagai versi publik, jadi gabungin dulu branch kerja lu ke `main`.
 5. Buka alamatnya di HP → menu browser → **Tambahkan ke layar utama**.
+
+### f. Nyalain notifikasi (setelah deploy)
+
+SQL Editor, ganti dua nilainya. `CRON_SECRET` ambil dari `.env`:
+
+```sql
+select vault.create_secret('https://ALAMAT-APP/api/notifikasi', 'notif_url');
+select vault.create_secret('ISI-CRON_SECRET', 'notif_rahasia');
+```
+
+Terus buka app di HP → **Profil** → nyalain **Notifikasi HP**.
 
 GPS cuma jalan di `https` atau `localhost`. Vercel otomatis ngasih `https`.
 
@@ -254,4 +322,5 @@ GPS cuma jalan di `https` atau `localhost`. Vercel otomatis ngasih `https`.
 
 1. Kenapa `kalender()` pakai `security invoker`, tapi `absen_masuk()` pakai `security definer`?
 2. Apa yang terjadi kalau `SUPABASE_SECRET_KEY` diganti namanya jadi `NEXT_PUBLIC_SUPABASE_SECRET_KEY`?
-3. Tarif lembur naik jadi Rp30.000 di bulan Januari. Slip Desember yang udah ditutup ikut berubah nggak? Kenapa?
+3. Karyawan mundurin jam HP 2 jam, terus absen offline. Ketahuan nggak? Dari mana?
+4. Tarif lembur naik jadi Rp30.000 di bulan Januari. Slip Desember yang udah ditutup ikut berubah nggak? Kenapa?
