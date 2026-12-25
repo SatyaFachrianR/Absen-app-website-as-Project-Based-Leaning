@@ -1,22 +1,14 @@
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { siapinDb } from './siapin-db.mjs'
+import { ADMIN, BUDI, RINA, siapinDbIsi } from './bantu.mjs'
 
-const RINA = '00000000-0000-4000-8000-000000000001'
-const BUDI = '00000000-0000-4000-8000-000000000002'
-const ADMIN = '00000000-0000-4000-8000-000000000003'
 const PAGI = 1, SIANG = 2 // dari data awal migration: 07-15 & 15-23, toleransi 5 menit
 const DI_OUTLET = [-6.2607, 106.8136]
 
 let db
 // Tiap tes dapet database baru, jadi tes satu nggak ngaruh ke tes lain
 beforeEach(async () => {
-  db = await siapinDb()
-  for (const [id, nama] of [[RINA, 'Rina'], [BUDI, 'Budi'], [ADMIN, 'Admin']]) {
-    await db.sql(`insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)`,
-      [id, nama.toLowerCase() + '@tes.id', JSON.stringify({ nama })])
-  }
-  await db.sql(`update karyawan set role = 'admin' where id = $1`, [ADMIN])
+  db = await siapinDbIsi()
 })
 
 afterEach(() => db.tutup())

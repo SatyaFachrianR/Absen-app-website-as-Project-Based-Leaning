@@ -7,17 +7,24 @@ import { PGlite } from '@electric-sql/pglite'
 const FOLDER = new URL('../supabase/migrations/', import.meta.url)
 
 // Yang biasanya udah disediain Supabase, di sini dibikin versi mininya:
-// role API, tabel auth.users, auth.uid(), plus jam palsu.
+// role API, tabel auth.users, auth.uid(), Storage, plus jam palsu.
 const TIRUAN_SUPABASE = `
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema auth;
   create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
   create function auth.uid() returns uuid language sql stable
     as $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
+  create schema storage;
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (bucket_id text, name text);
+  alter table storage.objects enable row level security;
+  create function storage.foldername(name text) returns text[] language sql immutable
+    as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
   create schema tes;
   create function tes.sekarang() returns timestamptz language sql stable
     as $$ select current_setting('tes.jam')::timestamptz $$;
-  grant usage on schema public, auth, tes to anon, authenticated, service_role;
+  grant usage on schema public, auth, tes, storage to anon, authenticated, service_role;
+  grant select, insert, delete on storage.objects to authenticated;
 `
 
 const AWAL = `select set_config('tes.jam', '2026-12-01 06:00+07', false)`
