@@ -15,6 +15,7 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [lihatPassword, setLihatPassword] = useState(false)
+  const [infoLupa, setInfoLupa] = useState(false) // true = tampilin info lupa password
   const [pesanError, setPesanError] = useState('') // teks merah kalau login gagal
   const [loading, setLoading] = useState(false)    // true = lagi nunggu jawaban Supabase
 
@@ -43,7 +44,7 @@ export default function Login() {
     <div className="mx-auto flex min-h-screen max-w-md flex-col px-6 py-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-lime text-ink">
+          <div className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-on-accent">
             <Check size={20} strokeWidth={3.5} />
           </div>
           <span className="text-lg font-extrabold">hadir.</span>
@@ -54,13 +55,13 @@ export default function Login() {
       <div className="mt-16">
         <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
           Selamat datang <br />
-          <span className="bg-lime px-2 text-ink">kembali</span> 👋
+          <span className="bg-accent px-2 text-on-accent">kembali</span> 👋
         </h1>
         <p className="mt-3 text-muted">Masuk pakai akun karyawan yang dikasih HRD.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-10 flex flex-col gap-4">
-        <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-4 focus-within:border-lime">
+        <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-4 focus-within:border-accent-fg">
           <Mail size={20} className="text-muted" />
           <input
             type="email"
@@ -71,7 +72,7 @@ export default function Login() {
           />
         </label>
 
-        <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-4 focus-within:border-lime">
+        <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-4 focus-within:border-accent-fg">
           <Lock size={20} className="text-muted" />
           <input
             type={lihatPassword ? 'text' : 'password'}
@@ -90,9 +91,15 @@ export default function Login() {
           </button>
         </label>
 
-        <button type="button" className="self-end text-sm font-semibold text-muted hover:text-fg">
+        <button type="button" onClick={() => setInfoLupa(!infoLupa)} className="self-end text-sm font-semibold text-muted hover:text-fg">
           Lupa password?
         </button>
+        {/* Akun dibikin admin, jadi reset password juga lewat admin */}
+        {infoLupa && (
+          <p className="rounded-2xl border border-line bg-surface p-3 text-sm text-muted">
+            Minta PIC/admin outlet buat reset password kamu.
+          </p>
+        )}
 
         {/* Muncul cuma kalau pesanError ada isinya */}
         {pesanError && <p className="text-sm font-semibold text-red-500">{pesanError}</p>}
@@ -103,7 +110,7 @@ export default function Login() {
       </form>
 
       <p className="mt-auto pt-10 text-center text-sm text-muted">
-        Belum punya akun? <span className="font-semibold text-fg underline decoration-lime decoration-2 underline-offset-4">Hubungi PIC outlet</span>
+        Belum punya akun? <span className="font-semibold text-fg underline decoration-accent-fg decoration-2 underline-offset-4">Hubungi PIC outlet</span>
       </p>
     </div>
   )

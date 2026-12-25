@@ -1,7 +1,9 @@
 'use client'
 
+import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Bell, Briefcase, ChevronRight, Clock, HelpCircle, LogOut, Mail, Moon, Store } from 'lucide-react'
+import { Briefcase, ChevronDown, ChevronRight, Clock, FileText, HelpCircle, LogOut, Mail, Moon, Store } from 'lucide-react'
 import Card from '../../../components/Card.jsx'
 import { useTheme } from '../../../context/ThemeContext.jsx'
 import { formatJamShift } from '../../../lib/waktu.js'
@@ -10,6 +12,7 @@ import { createClient } from '../../../lib/supabase/client.js'
 // profil datang dari page.jsx (server), isinya baris karyawan + kantor + shift
 export default function ProfilView({ profil }) {
   const router = useRouter()
+  const [bukaBantuan, setBukaBantuan] = useState(false)
   const { theme, toggleTheme } = useTheme()
 
   // Logout: hapus sesi di Supabase + cookie, terus balik ke /login
@@ -25,7 +28,7 @@ export default function ProfilView({ profil }) {
 
   // Data info diatur jadi array biar tinggal di-.map()
   const info = [
-    { Icon: Briefcase, label: 'Role', value: profil.role },
+    { Icon: Briefcase, label: 'Role', value: profil.role === 'admin' ? 'Admin / PIC' : 'Karyawan' },
     { Icon: Store, label: 'Outlet', value: profil.kantor?.nama ?? '–' },
     { Icon: Clock, label: 'Shift', value: profil.shift ? `${profil.shift.nama} (${formatJamShift(profil.shift.jam_masuk)}–${formatJamShift(profil.shift.jam_pulang)})` : '–' },
     { Icon: Mail, label: 'Email', value: profil.email },
@@ -34,9 +37,9 @@ export default function ProfilView({ profil }) {
   return (
     <div className="flex flex-col gap-5">
       {/* Kartu identitas */}
-      <div className="rounded-3xl bg-lime p-6 text-ink">
+      <div className="rounded-3xl bg-accent p-6 text-on-accent">
         <div className="flex items-center gap-4">
-          <div className="grid h-16 w-16 place-items-center rounded-full bg-ink text-2xl font-extrabold text-lime">
+          <div className="grid h-16 w-16 place-items-center rounded-full bg-on-accent text-2xl font-extrabold text-accent">
             {profil.nama.charAt(0).toUpperCase()}
           </div>
           <div>
@@ -61,18 +64,25 @@ export default function ProfilView({ profil }) {
         <button onClick={toggleTheme} className="flex items-center gap-3 rounded-2xl p-3 text-left hover:bg-bg">
           <Moon size={18} />
           <span className="font-medium">Mode gelap</span>
-          <span className={`ml-auto flex h-7 w-12 items-center rounded-full p-1 transition ${theme === 'dark' ? 'bg-lime' : 'bg-line'}`}>
+          <span className={`ml-auto flex h-7 w-12 items-center rounded-full p-1 transition ${theme === 'dark' ? 'bg-accent' : 'bg-line'}`}>
             <span className={`h-5 w-5 rounded-full bg-ink transition ${theme === 'dark' ? 'translate-x-5' : ''}`} />
           </span>
         </button>
-        <button className="flex items-center gap-3 rounded-2xl p-3 text-left hover:bg-bg">
-          <Bell size={18} /> <span className="font-medium">Notifikasi</span>
+        <Link href="/pengajuan" className="flex items-center gap-3 rounded-2xl p-3 text-left hover:bg-bg">
+          <FileText size={18} /> <span className="font-medium">Izin, sakit & cuti</span>
           <ChevronRight size={18} className="ml-auto text-muted" />
-        </button>
-        <button className="flex items-center gap-3 rounded-2xl p-3 text-left hover:bg-bg">
+        </Link>
+        <button onClick={() => setBukaBantuan(!bukaBantuan)} className="flex items-center gap-3 rounded-2xl p-3 text-left hover:bg-bg">
           <HelpCircle size={18} /> <span className="font-medium">Bantuan</span>
-          <ChevronRight size={18} className="ml-auto text-muted" />
+          <ChevronDown size={18} className={`ml-auto text-muted transition ${bukaBantuan ? 'rotate-180' : ''}`} />
         </button>
+        {/* Muncul cuma kalau bukaBantuan = true */}
+        {bukaBantuan && (
+          <div className="px-3 pb-3 text-sm text-muted">
+            <p>Lupa password, salah shift, atau data diri salah? Hubungi PIC/admin outlet.</p>
+            <p className="mt-1">Lupa absen pulang? Kabarin PIC biar dicatat manual.</p>
+          </div>
+        )}
       </Card>
 
       <button

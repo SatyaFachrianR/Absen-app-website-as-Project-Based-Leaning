@@ -21,21 +21,31 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
 ## Status
 - Cabang 1 (UI, data dummy): SELESAI. Halaman: Splash → Login → Beranda · Absen · Riwayat · Profil.
 - Cabang 2: SELESAI 24 Des 2026 (dikerjain Claude, langsung pakai Supabase, bukan localStorage). Isi: src/lib/waktu.js (format WIB), src/lib/rekap.js (jam kerja, rekap bulanan), src/lib/data.js (query server + React cache), pola page.jsx (server, ambil data) + XxxView.jsx (client), tombol absen panggil rpc, halaman baru /pengajuan (izin/sakit/cuti), error.jsx, dummy.js dihapus. Catatan Notion: "Cabang 2: Fitur langkah demi langkah".
-- Cabang 3: SEDANG JALAN. Keputusan v1: login email + password (Supabase Auth), role karyawan aja, absen cuma catat jam masuk/pulang (tanpa GPS/selfie).
+- Cabang 3: HAMPIR SELESAI (sisa deploy). Keputusan v1: login email + password (Supabase Auth), absen cuma catat jam masuk/pulang (tanpa GPS/selfie). Role admin ditambah 25 Des.
   - 3.0 Migrasi Vite → Next.js: SELESAI (dikerjain Claude).
   - Skema DB SELESAI (migration erd_awal_absensi): kantor, shift, karyawan (id = auth.users.id, tanpa password_hash), absensi, pengajuan, payroll.
   - 3.1–3.3 SELESAI 24 Des 2026, dikerjain Claude atas permintaan user (user minta Claude yang bikin + tiap langkah dijelasin di Notion: apa, kenapa, kenapa bukan cara lain). Isi: src/lib/supabase/{client,server}.js, src/proxy.js (kunci halaman), login/logout signInWithPassword/signOut, seed 1 kantor + 2 shift, trigger buat_karyawan_baru, GRANT eksplisit (project ini nggak auto-grant), RLS select data sendiri + insert pengajuan pending, RPC absen_masuk()/absen_pulang() (security definer, jam & telat dihitung server; absensi sengaja tanpa policy insert/update).
   - Catatan Notion: halaman anak "Cabang 3: Backend langkah demi langkah" di bawah "Dokumentasi Pribadi: hadir. (App Absen)".
   - 3.4 & 3.5 ikut beres bareng Cabang 2 (24 Des).
-  - SISA: tes end-to-end pakai akun beneran (belum ada user di auth.users), halaman admin/approval pengajuan, alpha otomatis, shift lewat tengah malam, deploy.
+  - 25 Des 2026 (dikerjain Claude, "final instruction" user: sempurnakan + selesaikan app, tes semua fitur, dokumentasi di Notion, ganti lime → burgundy):
+    - Migration admin_harikerja_shift_malam: shift.hari_kerja (ISO 1–7), private.is_admin(), policy baca "sendiri atau admin", admin update kolom status pengajuan aja, absen_masuk/pulang ngerti shift lewat tengah malam.
+    - Halaman /admin (kehadiran hari ini + setujui/tolak pengajuan), menu Admin di BottomNav cuma buat role admin.
+    - Alpha otomatis (src/lib/harian.js + susunHarian di rekap.js): hari kerja lewat tanpa absen & tanpa izin disetujui.
+    - Semua SQL migration disimpen di repo: supabase/migrations/ (+ supabase/README.md).
+    - Akun demo: karyawan.demo@hadir.test (Rina Demo) & admin.demo@hadir.test (Admin Demo). Password dikasih di chat & ditulis di halaman Notion panduan teknis.
+    - Tes: unit (lib), SQL rollback (RLS/RPC), API supabase-js, E2E Playwright + Edge 39/39 lulus. Advisor: cuma warning yang disengaja (RPC security definer) + leaked password protection (fitur plan Pro).
+    - Catatan Notion: halaman anak "Panduan teknis hadir." (per topik, bukan per cabang — permintaan user).
+  - SISA: deploy (butuh akun Vercel user), payroll/slip gaji (tabel ada, UI belum), hari libur nasional, admin bikin akun dari app, lupa password mandiri.
 - Target: 100% project selesai tanggal 30 Des 2026 (target lama 50% sebelum 13 Des 2026 sudah lewat).
 
 ## Design System
 - Hitam `#0A0A0A`: background utama
-- Lime `#C6FF00`: HANYA buat aksi utama (tombol absen), status aktif, highlight
+- Burgundy `#800020` (token `accent`, ganti lime sejak 25 Des): HANYA buat aksi utama (tombol absen), status aktif, highlight
+- Di atas burgundy, teks wajib putih (token `on-accent`), jangan `text-ink`/hitam
+- Teks burgundy di mode gelap pakai `accent-fg` (= `#E8879B`), karena `#800020` di atas hitam nggak kebaca
 - Putih `#FFFFFF`: teks utama & kartu
 - Abu netral (`#1A1A1A`, `#2A2A2A`, `#A3A3A3`): border, kartu gelap, teks sekunder
-- Kontras teks wajib kebaca. Lime jangan dipakai buat teks panjang di atas putih.
+- Token warna ada di `src/app/globals.css` (`@theme inline`). Ganti warna = ganti di situ aja.
 
 ## Stack & Level
 - Stack di repo sekarang: Next.js 16 (App Router, folder src/app) + React 19 + Tailwind CSS v4 (via PostCSS) + Lucide icons + Supabase (@supabase/ssr). JavaScript (bukan TypeScript).

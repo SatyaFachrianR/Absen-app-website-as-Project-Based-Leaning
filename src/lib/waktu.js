@@ -10,6 +10,11 @@ export function tanggalHariIni() {
   return new Date().toLocaleDateString('en-CA', { timeZone: ZONA })
 }
 
+// Timestamp dari database (contoh created_at) -> tanggal WIB 'YYYY-MM-DD'
+export function tanggalWIB(waktu) {
+  return new Date(waktu).toLocaleDateString('en-CA', { timeZone: ZONA })
+}
+
 // Tanggal 1 bulan ini, contoh '2026-12-01'.
 // .slice(0, 8) ambil 8 huruf pertama: '2026-12-'
 export function awalBulanIni() {

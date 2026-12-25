@@ -12,6 +12,7 @@
   --fg: #0A0A0A;        /* warna teks utama */
   --muted: #6B6B6B;     /* teks abu-abu (keterangan) */
   --line: #E4E4DE;      /* warna garis/border */
+  --accent-fg: #800020; /* burgundy buat garis/fokus di atas background terang */
 }
 
 /* Kalau <html class="dark">, variabelnya diganti -> semua warna ikut ganti */
@@ -21,18 +22,22 @@
   --fg: #F5F5F0;
   --muted: #9A9A9A;
   --line: #262626;
+  --accent-fg: #E8879B; /* burgundy terang: #800020 nggak kebaca di atas hitam */
 }
 
 /* 4. Daftarin variabel tadi jadi warna Tailwind.
-      Hasilnya kita bisa nulis class: bg-bg, bg-surface, text-fg, text-muted, border-line, bg-lime, text-ink */
+      Hasilnya kita bisa nulis class: bg-bg, bg-surface, text-fg, text-muted, border-line, bg-accent, text-on-accent, border-accent-fg */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-lime: #C6F432;   /* aksen utama, sama di dua mode */
-  --color-ink: #0A0A0A;    /* hitam pekat, buat teks di atas lime */
+  --color-accent: #800020;      /* BURGUNDY: aksen utama (tombol absen, menu aktif). Sama di dua mode */
+  --color-on-accent: #FFFFFF;   /* teks di atas burgundy: putih (kontras 10:1) */
+  --color-accent-soft: #E8879B; /* burgundy terang, buat ikon di atas kartu hitam */
+  --color-accent-fg: var(--accent-fg); /* garis/fokus, ikut mode gelap/terang */
+  --color-ink: #0A0A0A;         /* hitam pekat, buat kartu utama */
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 

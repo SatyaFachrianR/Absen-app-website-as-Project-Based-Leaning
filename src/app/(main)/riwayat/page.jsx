@@ -1,9 +1,24 @@
 import RiwayatView from './RiwayatView.jsx'
-import { ambilAbsensiBulanIni } from '../../../lib/data.js'
+import { ambilAbsensiBulanIni, ambilPengajuan, ambilProfil } from '../../../lib/data.js'
 import { namaBulanIni } from '../../../lib/waktu.js'
 
-// Server: ambil absensi bulan ini, filter-nya diurus RiwayatView (browser)
-export default async function RiwayatPage() {
-  const absensi = await ambilAbsensiBulanIni()
-  return <RiwayatView absensi={absensi} bulan={namaBulanIni()} />
+// Server: ambil absensi + pengajuan + profil (buat hari kerja & tanggal bergabung).
+// searchParams.filter dipakai buat buka langsung filter tertentu, contoh /riwayat?filter=lembur
+export default async function RiwayatPage({ searchParams }) {
+  const { filter } = await searchParams
+  const [profil, absensi, pengajuan] = await Promise.all([
+    ambilProfil(),
+    ambilAbsensiBulanIni(),
+    ambilPengajuan(),
+  ])
+
+  return (
+    <RiwayatView
+      profil={profil}
+      absensi={absensi}
+      pengajuan={pengajuan}
+      bulan={namaBulanIni()}
+      filterAwal={filter}
+    />
+  )
 }

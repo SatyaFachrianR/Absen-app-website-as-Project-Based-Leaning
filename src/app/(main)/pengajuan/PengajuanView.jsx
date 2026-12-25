@@ -101,7 +101,7 @@ export default function PengajuanView({ userId, pengajuan, jenisAwal }) {
               type="date"
               value={tglMulai}
               onChange={(e) => setTglMulai(e.target.value)}
-              className="rounded-2xl border border-line bg-surface px-4 py-3 text-fg outline-none focus:border-lime"
+              className="rounded-2xl border border-line bg-surface px-4 py-3 text-fg outline-none focus:border-accent-fg"
             />
           </label>
           <label className="flex flex-col gap-1 text-sm text-muted">
@@ -111,7 +111,7 @@ export default function PengajuanView({ userId, pengajuan, jenisAwal }) {
               value={tglSelesai}
               min={tglMulai}
               onChange={(e) => setTglSelesai(e.target.value)}
-              className="rounded-2xl border border-line bg-surface px-4 py-3 text-fg outline-none focus:border-lime"
+              className="rounded-2xl border border-line bg-surface px-4 py-3 text-fg outline-none focus:border-accent-fg"
             />
           </label>
         </div>
@@ -125,7 +125,7 @@ export default function PengajuanView({ userId, pengajuan, jenisAwal }) {
           placeholder="Alasan (contoh: demam, ada surat dokter)"
           value={alasan}
           onChange={(e) => setAlasan(e.target.value)}
-          className="rounded-2xl border border-line bg-surface px-4 py-3 outline-none placeholder:text-muted focus:border-lime"
+          className="rounded-2xl border border-line bg-surface px-4 py-3 outline-none placeholder:text-muted focus:border-accent-fg"
         />
 
         {pesanError && <p className="text-sm font-semibold text-red-500">{pesanError}</p>}

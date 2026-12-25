@@ -1,13 +1,13 @@
 // Label kecil warna-warni buat status absen.
 // Object "warna" dipakai kayak kamus: kasih kunci 'telat', dapet class-nya.
 const warna = {
-  hadir: 'bg-lime text-ink',
+  hadir: 'bg-accent text-on-accent',
   telat: 'bg-amber-400 text-ink',
   izin: 'bg-sky-400 text-ink',
   alpha: 'bg-red-500 text-white',
   // status pengajuan
   pending: 'bg-neutral-400 text-ink',
-  ok: 'bg-lime text-ink',
+  ok: 'bg-accent text-on-accent',
   tolak: 'bg-red-500 text-white',
 }
 

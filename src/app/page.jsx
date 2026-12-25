@@ -18,7 +18,7 @@ export default function Splash() {
   return (
     <div className="grid min-h-screen place-items-center bg-ink text-white">
       <div className="flex flex-col items-center gap-5">
-        <div className="grid h-24 w-24 animate-pulse place-items-center rounded-[2rem] bg-lime text-ink">
+        <div className="grid h-24 w-24 animate-pulse place-items-center rounded-[2rem] bg-accent text-on-accent">
           <Check size={52} strokeWidth={3.5} />
         </div>
         <div className="text-center">
