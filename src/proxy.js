@@ -56,7 +56,8 @@ export async function proxy(request) {
 }
 
 // matcher = proxy cuma jalan di alamat yang cocok.
-// Di sini: semua alamat KECUALI file statis (gambar, favicon, file _next).
+// Di sini: semua alamat KECUALI file statis (gambar, favicon, file _next) & file PWA.
+// File PWA harus kebuka tanpa login: browser ngambilnya sendiri, tanpa cookie.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 }

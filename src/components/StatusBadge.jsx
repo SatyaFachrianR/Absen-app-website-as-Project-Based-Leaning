@@ -5,6 +5,7 @@ const warna = {
   telat: 'bg-amber-400 text-ink',
   izin: 'bg-sky-400 text-ink',
   alpha: 'bg-red-500 text-white',
+  libur: 'bg-line text-fg',
   // status pengajuan
   pending: 'bg-neutral-400 text-ink',
   ok: 'bg-accent text-on-accent',

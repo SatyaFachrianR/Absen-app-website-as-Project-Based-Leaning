@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Briefcase, ChevronDown, ChevronRight, Clock, FileText, HelpCircle, LogOut, Mail, Moon, Store } from 'lucide-react'
+import { Briefcase, ChevronDown, ChevronRight, Clock, FileText, HelpCircle, LogOut, Mail, Moon, Phone, Store, Wallet } from 'lucide-react'
 import Card from '../../../components/Card.jsx'
 import { useTheme } from '../../../context/ThemeContext.jsx'
 import { formatJamShift } from '../../../lib/waktu.js'
@@ -30,7 +30,8 @@ export default function ProfilView({ profil }) {
   const info = [
     { Icon: Briefcase, label: 'Role', value: profil.role === 'admin' ? 'Admin / PIC' : 'Karyawan' },
     { Icon: Store, label: 'Outlet', value: profil.kantor?.nama ?? '–' },
-    { Icon: Clock, label: 'Shift', value: profil.shift ? `${profil.shift.nama} (${formatJamShift(profil.shift.jam_masuk)}–${formatJamShift(profil.shift.jam_pulang)})` : '–' },
+    { Icon: Clock, label: 'Shift dasar', value: profil.shift ? `${profil.shift.nama} (${formatJamShift(profil.shift.jam_masuk)}–${formatJamShift(profil.shift.jam_pulang)})` : '–' },
+    { Icon: Phone, label: 'Nomor HP', value: profil.telepon ? `+${profil.telepon}` : '–' },
     { Icon: Mail, label: 'Email', value: profil.email },
   ]
 
@@ -72,6 +73,10 @@ export default function ProfilView({ profil }) {
           <FileText size={18} /> <span className="font-medium">Izin, sakit & cuti</span>
           <ChevronRight size={18} className="ml-auto text-muted" />
         </Link>
+        <Link href="/gaji" className="flex items-center gap-3 rounded-2xl p-3 text-left hover:bg-bg">
+          <Wallet size={18} /> <span className="font-medium">Slip gaji</span>
+          <ChevronRight size={18} className="ml-auto text-muted" />
+        </Link>
         <button onClick={() => setBukaBantuan(!bukaBantuan)} className="flex items-center gap-3 rounded-2xl p-3 text-left hover:bg-bg">
           <HelpCircle size={18} /> <span className="font-medium">Bantuan</span>
           <ChevronDown size={18} className={`ml-auto text-muted transition ${bukaBantuan ? 'rotate-180' : ''}`} />
@@ -80,7 +85,7 @@ export default function ProfilView({ profil }) {
         {bukaBantuan && (
           <div className="px-3 pb-3 text-sm text-muted">
             <p>Lupa password, salah shift, atau data diri salah? Hubungi PIC/admin outlet.</p>
-            <p className="mt-1">Lupa absen pulang? Kabarin PIC biar dicatat manual.</p>
+            <p className="mt-1">Lupa absen pulang? Otomatis ditutup di jam shift selesai, tanpa lembur. Kalau salah, minta admin koreksi.</p>
           </div>
         )}
       </Card>

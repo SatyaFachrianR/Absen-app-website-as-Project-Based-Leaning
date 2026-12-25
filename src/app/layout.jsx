@@ -1,5 +1,6 @@
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
+import DaftarServiceWorker from '../components/DaftarServiceWorker.jsx'
 import { ThemeProvider } from '../context/ThemeContext.jsx'
 
 // Root layout = pengganti index.html + main.jsx di Vite.
@@ -16,8 +17,11 @@ const jakarta = Plus_Jakarta_Sans({
 // metadata = isi <title> dan <link rel="icon"> versi Next
 export const metadata = {
   title: 'hadir.',
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/favicon.svg', apple: '/icons/apple.png' }, // apple = ikon buat iPhone
 }
+
+// Warna bar atas HP
+export const viewport = { themeColor: '#0A0A0A' }
 
 // Script kecil yang jalan SEBELUM halaman tampil:
 // baca tema dari localStorage, pasang class "dark" di <html>.
@@ -39,6 +43,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <ThemeProvider>{children}</ThemeProvider>
+        <DaftarServiceWorker />
       </body>
     </html>
   )

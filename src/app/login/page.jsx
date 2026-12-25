@@ -2,17 +2,18 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { Check, Eye, EyeOff, Lock, UserRound } from 'lucide-react'
 import Button from '../../components/Button.jsx'
 import ThemeToggle from '../../components/ThemeToggle.jsx'
 import { createClient } from '../../lib/supabase/client.js'
+import { masukPakaiTelepon } from './aksi.js'
 
-// Halaman Login: email + password dicek beneran ke Supabase Auth.
+// Halaman Login. ID karyawan = nomor HP atau email, dicek ke Supabase Auth.
 export default function Login() {
   const router = useRouter()
 
   // State = "ingatan" komponen. Setiap state berubah, tampilan ikut di-update.
-  const [email, setEmail] = useState('')
+  const [idKaryawan, setIdKaryawan] = useState('') // nomor HP atau email
   const [password, setPassword] = useState('')
   const [lihatPassword, setLihatPassword] = useState(false)
   const [infoLupa, setInfoLupa] = useState(false) // true = tampilin info lupa password
@@ -26,13 +27,21 @@ export default function Login() {
     setPesanError('')
     setLoading(true)
 
-    const supabase = createClient()
-    // Kirim email + password ke Supabase. Hasilnya object { data, error }.
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    // Ada "@" -> email, langsung ke Supabase. Selain itu -> nomor HP, lewat server (lihat aksi.js).
+    let salah = ''
+    if (idKaryawan.includes('@')) {
+      const supabase = createClient()
+      const { error } = await supabase.auth.signInWithPassword({ email: idKaryawan.trim(), password })
+      if (error) salah = 'Nomor HP/email atau password salah.'
+    } else {
+      const { error } = await masukPakaiTelepon(idKaryawan, password)
+        .catch(() => ({ error: 'Nggak bisa nyambung ke server. Cek internet kamu.' }))
+      if (error) salah = error
+    }
 
     setLoading(false)
-    if (error) {
-      setPesanError('Email atau password salah.')
+    if (salah) {
+      setPesanError(salah)
       return // stop di sini, jangan pindah halaman
     }
 
@@ -57,17 +66,19 @@ export default function Login() {
           Selamat datang <br />
           <span className="bg-accent px-2 text-on-accent">kembali</span> 👋
         </h1>
-        <p className="mt-3 text-muted">Masuk pakai akun karyawan yang dikasih HRD.</p>
+        <p className="mt-3 text-muted">Masuk pakai ID karyawan: nomor HP atau email kamu.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-10 flex flex-col gap-4">
         <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-4 focus-within:border-accent-fg">
-          <Mail size={20} className="text-muted" />
+          <UserRound size={20} className="text-muted" />
           <input
-            type="email"
-            placeholder="Email karyawan"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)} // tiap ngetik, simpan ke state
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            placeholder="Nomor HP atau email"
+            value={idKaryawan}
+            onChange={(e) => setIdKaryawan(e.target.value)} // tiap ngetik, simpan ke state
             className="w-full bg-transparent outline-none placeholder:text-muted"
           />
         </label>
@@ -76,6 +87,7 @@ export default function Login() {
           <Lock size={20} className="text-muted" />
           <input
             type={lihatPassword ? 'text' : 'password'}
+            autoComplete="current-password"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

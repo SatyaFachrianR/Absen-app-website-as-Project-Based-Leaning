@@ -26,7 +26,7 @@ export default function Splash() {
           <p className="mt-1 text-sm text-white/50">Absen outlet, tanpa ribet</p>
         </div>
       </div>
-      <p className="absolute bottom-8 text-xs text-white/30">v0.2 · Cabang 3 (Backend)</p>
+      <p className="absolute bottom-8 text-xs text-white/30">v1.0</p>
     </div>
   )
 }

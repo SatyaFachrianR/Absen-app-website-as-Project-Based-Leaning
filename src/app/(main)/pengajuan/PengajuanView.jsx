@@ -21,7 +21,7 @@ function cekForm({ tglMulai, tglSelesai, alasan }) {
   return ''
 }
 
-export default function PengajuanView({ userId, pengajuan, jenisAwal }) {
+export default function PengajuanView({ userId, pengajuan, sisaCuti, jenisAwal }) {
   const router = useRouter()
   const hariIni = tanggalHariIni()
 
@@ -92,6 +92,12 @@ export default function PengajuanView({ userId, pengajuan, jenisAwal }) {
             </button>
           ))}
         </div>
+
+        <p className="text-sm text-muted">
+          {jenis === 'cuti' && <>Sisa jatah cuti tahun ini: <b className="text-fg">{sisaCuti} hari kerja</b>. Cuti dibayar.</>}
+          {jenis === 'sakit' && 'Sakit yang disetujui tetap dibayar.'}
+          {jenis === 'izin' && 'Izin nggak dibayar, tapi nggak dihitung alpha.'}
+        </p>
 
         {/* Tanggal */}
         <div className="grid grid-cols-2 gap-3">

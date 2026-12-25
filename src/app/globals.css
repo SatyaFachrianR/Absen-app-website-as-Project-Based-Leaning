@@ -12,6 +12,7 @@
   --fg: #0A0A0A;        /* warna teks utama */
   --muted: #6B6B6B;     /* teks abu-abu (keterangan) */
   --line: #E4E4DE;      /* warna garis/border */
+  color-scheme: light;  /* ikon bawaan browser (kalender, panah select) ikut tema */
   --accent-fg: #800020; /* burgundy buat garis/fokus di atas background terang */
 }
 
@@ -22,6 +23,7 @@
   --fg: #F5F5F0;
   --muted: #9A9A9A;
   --line: #262626;
+  color-scheme: dark;
   --accent-fg: #E8879B; /* burgundy terang: #800020 nggak kebaca di atas hitam */
 }
 

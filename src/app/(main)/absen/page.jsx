@@ -1,13 +1,9 @@
 import AbsenView from './AbsenView.jsx'
-import { ambilAbsensiBulanIni, ambilProfil } from '../../../lib/data.js'
-import { tanggalHariIni } from '../../../lib/waktu.js'
-import { cariAbsenAktif } from '../../../lib/rekap.js'
+import { ambilProfil, ambilStatusAbsen } from '../../../lib/data.js'
 
-// Server: ambil profil (buat info shift) + absen yang lagi aktif
-// (hari ini, atau kemarin kalau shift malam belum absen pulang)
+// Server: profil (buat nama & radius outlet) + kondisi absen saat ini.
+// status_absen() di database yang nentuin ini shift tanggal berapa (penting buat shift malam).
 export default async function AbsenPage() {
-  const [profil, absensi] = await Promise.all([ambilProfil(), ambilAbsensiBulanIni()])
-  const absenHariIni = cariAbsenAktif(absensi, profil.shift, tanggalHariIni())
-
-  return <AbsenView profil={profil} absenHariIni={absenHariIni} />
+  const [profil, status] = await Promise.all([ambilProfil(), ambilStatusAbsen()])
+  return <AbsenView profil={profil} status={status} />
 }
