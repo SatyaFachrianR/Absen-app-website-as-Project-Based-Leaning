@@ -5,16 +5,74 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lagi offline · hadir.</title>
     <style>
-      body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; background: #0a0a0a; color: #fff; font-family: system-ui, sans-serif; }
-      img { width: 72px; border-radius: 18px; margin: 0 auto; }
-      p { margin: 0; color: #a3a3a3; max-width: 32ch; }
-      button { margin-top: 12px; border: 0; border-radius: 16px; padding: 16px 24px; background: #800020; color: #fff; font: inherit; font-weight: 600; }
+      body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; box-sizing: border-box; text-align: center; background: #0a0a0a; color: #fff; font-family: system-ui, sans-serif; }
+      img { width: 72px; border-radius: 18px; }
+      h1 { margin: 0; font-size: 24px; }
+      p { margin: 0; color: #a3a3a3; max-width: 34ch; }
+      #jam { font-size: 48px; font-weight: 800; color: #fff; }
+      #absen { display: grid; gap: 12px; justify-items: center; }
+      .tombol { display: flex; gap: 8px; }
+      button { border: 1px solid #2a2a2a; border-radius: 16px; padding: 16px 20px; background: transparent; color: #fff; font: inherit; font-weight: 600; }
+      .utama { background: #800020; border-color: #800020; }
+      button:disabled { opacity: 0.4; }
+      [hidden] { display: none !important; }
     </style>
   </head>
   <body>
     <img src="/icons/192.png" alt="" />
     <h1>Lagi nggak ada internet</h1>
-    <p>Absen butuh koneksi, soalnya jamnya diambil dari server. Nyalain internet terus coba lagi.</p>
-    <button onclick="location.reload()">Coba lagi</button>
+
+    <div id="absen" hidden>
+      <p>Absen sebagai <b id="nama" style="color: #fff"></b>. Bukan kamu? Tunggu ada internet, terus login.</p>
+      <p id="jam"></p>
+      <div class="tombol">
+        <button class="utama" data-jenis="masuk">Absen Masuk</button>
+        <button class="utama" data-jenis="pulang">Absen Pulang</button>
+      </div>
+    </div>
+    <p id="info" role="status">Login dulu waktu ada internet, baru bisa absen offline.</p>
+    <button onclick="location.href = '/home'">Coba nyambung lagi</button>
+
+    <script>
+      // Halaman ini kebuka tanpa server, jadi pakai JavaScript biasa (bukan React).
+      // Format simpanannya HARUS sama kayak src/lib/antrean.js.
+      const baca = (kunci, kosong) => { try { return JSON.parse(localStorage.getItem(kunci)) ?? kosong } catch { return kosong } }
+      const $ = (id) => document.getElementById(id)
+      const user = baca('hadir-user', null)
+      const formatJam = (w) => new Date(w).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+
+      function tampilkan() {
+        const punyaku = baca('hadir-antrean', []).filter((a) => a.userId === user.id && !a.gagal)
+        const terakhir = punyaku.at(-1)
+        // Jenis yang barusan disimpen dimatiin, biar nggak kepencet dua kali
+        document.querySelectorAll('[data-jenis]').forEach((t) => { t.disabled = t.dataset.jenis === terakhir?.jenis })
+        $('info').textContent = punyaku.length
+          ? 'Kesimpen di HP: ' + punyaku.map((a) => `absen ${a.jenis} ${formatJam(a.waktu)}`).join(', ') + '. Buka app lagi pas ada internet, nanti dikirim otomatis.'
+          : 'Absennya disimpen di HP dulu, dikirim pas ada internet, terus dicek admin.'
+      }
+
+      const ambilLokasi = () => new Promise((selesai) => {
+        const gagal = () => selesai({ lat: null, lng: null })
+        if (!navigator.geolocation) return gagal()
+        navigator.geolocation.getCurrentPosition(({ coords }) => selesai({ lat: coords.latitude, lng: coords.longitude }), gagal, { enableHighAccuracy: true, timeout: 10000 })
+      })
+
+      if (user) {
+        $('nama').textContent = user.nama // textContent, bukan innerHTML: nama nggak bisa nyelipin kode
+        $('absen').hidden = false
+        const detak = () => { $('jam').textContent = formatJam(new Date()) }
+        detak(); setInterval(detak, 1000)
+        tampilkan()
+        document.querySelectorAll('[data-jenis]').forEach((tombol) => tombol.addEventListener('click', async () => {
+          const waktu = new Date().toISOString() // dicatat pas ditekan, bukan setelah GPS kebaca
+          document.querySelectorAll('[data-jenis]').forEach((t) => { t.disabled = true })
+          $('info').textContent = 'Ngecek lokasi...'
+          const lokasi = await ambilLokasi()
+          const item = { id: crypto.randomUUID(), userId: user.id, jenis: tombol.dataset.jenis, waktu, ...lokasi }
+          localStorage.setItem('hadir-antrean', JSON.stringify([...baca('hadir-antrean', []), item]))
+          tampilkan()
+        }))
+      }
+    </script>
   </body>
 </html>

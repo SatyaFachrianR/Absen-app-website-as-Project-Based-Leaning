@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CalendarDays, Send } from 'lucide-react'
+import { Camera, CalendarDays, Send } from 'lucide-react'
 import Button from '../../../components/Button.jsx'
 import Card from '../../../components/Card.jsx'
 import StatusBadge from '../../../components/StatusBadge.jsx'
 import { createClient } from '../../../lib/supabase/client.js'
 import { formatTanggal, tanggalHariIni } from '../../../lib/waktu.js'
 import { hitungJumlahHari } from '../../../lib/rekap.js'
+import { kecilinFoto } from '../../../lib/foto.js'
 
 const daftarJenis = ['izin', 'sakit', 'cuti']
 
@@ -30,11 +31,45 @@ export default function PengajuanView({ userId, pengajuan, sisaCuti, jenisAwal }
   const [tglMulai, setTglMulai] = useState(hariIni)
   const [tglSelesai, setTglSelesai] = useState(hariIni)
   const [alasan, setAlasan] = useState('')
+  const [surat, setSurat] = useState(null) // file foto surat dokter (nggak wajib)
 
   // Status kirim
   const [pesanError, setPesanError] = useState('')
   const [pesanSukses, setPesanSukses] = useState('')
   const [loading, setLoading] = useState(false)
+
+  // Upload surat dulu (kalau ada), baru simpan pengajuannya. Balikin teks error, atau ''.
+  async function kirim() {
+    const supabase = createClient()
+    const lemari = supabase.storage.from('surat-dokter')
+    let suratPath = null
+
+    if (jenis === 'sakit' && surat) {
+      try {
+        const foto = await kecilinFoto(surat)
+        // Nama file acak di folder sendiri. Storage nolak kalau foldernya punya orang lain.
+        suratPath = `${userId}/${crypto.randomUUID()}.jpg`
+        const { error } = await lemari.upload(suratPath, foto, { contentType: 'image/jpeg' })
+        if (error) return error.message
+      } catch (e) {
+        return e.message
+      }
+    }
+
+    // Insert langsung ke tabel. Aman karena RLS cuma ngizinin:
+    // karyawan_id = diri sendiri DAN status = 'pending' (default dari database)
+    const { error } = await supabase.from('pengajuan').insert({
+      karyawan_id: userId,
+      jenis,
+      tgl_mulai: tglMulai,
+      tgl_selesai: tglSelesai,
+      alasan: alasan.trim(),
+      surat_path: suratPath,
+    })
+    // Pengajuannya gagal -> fotonya dihapus lagi, jangan ninggalin file yatim
+    if (error && suratPath) await lemari.remove([suratPath])
+    return error?.message ?? ''
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -45,24 +80,15 @@ export default function PengajuanView({ userId, pengajuan, sisaCuti, jenisAwal }
     if (salah) return
 
     setLoading(true)
-    const supabase = createClient()
-    // Insert langsung ke tabel. Aman karena RLS cuma ngizinin:
-    // karyawan_id = diri sendiri DAN status = 'pending' (default dari database)
-    const { error } = await supabase.from('pengajuan').insert({
-      karyawan_id: userId,
-      jenis,
-      tgl_mulai: tglMulai,
-      tgl_selesai: tglSelesai,
-      alasan: alasan.trim(),
-    })
+    const salahKirim = await kirim()
     setLoading(false)
-
-    if (error) {
-      setPesanError('Gagal ngirim: ' + error.message)
+    if (salahKirim) {
+      setPesanError('Gagal ngirim: ' + salahKirim)
       return
     }
 
     setAlasan('')
+    setSurat(null)
     setPesanSukses(`Pengajuan ${jenis} terkirim, tunggu disetujui PIC.`)
     router.refresh() // ambil ulang daftar pengajuan dari server
   }
@@ -134,6 +160,23 @@ export default function PengajuanView({ userId, pengajuan, sisaCuti, jenisAwal }
           className="rounded-2xl border border-line bg-surface px-4 py-3 outline-none placeholder:text-muted focus:border-accent-fg"
         />
 
+        {/* Foto surat dokter, cuma buat sakit. capture nggak dipakai: boleh kamera, boleh galeri */}
+        {jenis === 'sakit' && (
+          <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-3 text-sm focus-within:border-accent-fg">
+            <Camera size={18} className="shrink-0 text-muted" />
+            <span className="min-w-0 flex-1 truncate">{surat ? surat.name : 'Foto surat dokter (kalau ada)'}</span>
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(e) => {
+                setSurat(e.target.files[0] ?? null)
+                setPesanError('') // error foto sebelumnya udah nggak berlaku
+              }}
+            />
+          </label>
+        )}
+
         {pesanError && <p className="text-sm font-semibold text-red-500">{pesanError}</p>}
         {pesanSukses && <p className="text-sm font-semibold text-fg">✅ {pesanSukses}</p>}
 
@@ -156,6 +199,7 @@ export default function PengajuanView({ userId, pengajuan, sisaCuti, jenisAwal }
                 {formatTanggal(p.tgl_mulai)}{p.tgl_selesai !== p.tgl_mulai && ` – ${formatTanggal(p.tgl_selesai)}`}
               </p>
               {p.alasan && <p className="mt-2 text-sm">{p.alasan}</p>}
+              {p.surat_path && <p className="mt-1 text-xs text-muted">Surat dokter terlampir</p>}
             </Card>
           ))}
           {pengajuan.length === 0 && <p className="py-6 text-center text-sm text-muted">Belum ada pengajuan.</p>}

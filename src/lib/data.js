@@ -67,7 +67,7 @@ export async function ambilPengajuan() {
   const { supabase, userId } = await siapkan()
   return ambil('pengajuan', supabase
     .from('pengajuan')
-    .select('id, jenis, tgl_mulai, tgl_selesai, alasan, status, created_at')
+    .select('id, jenis, tgl_mulai, tgl_selesai, alasan, status, created_at, surat_path')
     .eq('karyawan_id', userId)
     .order('created_at', { ascending: false }))
 }
@@ -103,15 +103,16 @@ export async function wajibAdmin() {
   return profil
 }
 
-// Jumlah yang nunggu keputusan (pengajuan + lembur), buat angka di menu Admin.
+// Jumlah yang nunggu keputusan (pengajuan + lembur + absen offline), buat angka di menu Admin.
 // head: true = minta JUMLAHNYA aja, isinya nggak ikut dikirim.
 export async function ambilJumlahMenunggu() {
   const { supabase } = await siapkan()
-  const [pengajuan, lembur] = await Promise.all([
+  const [pengajuan, lembur, offline] = await Promise.all([
     supabase.from('pengajuan').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('absensi').select('id', { count: 'exact', head: true }).eq('lembur_status', 'pending'),
+    supabase.from('absensi').select('id', { count: 'exact', head: true }).eq('offline_status', 'pending'),
   ])
-  return (pengajuan.count ?? 0) + (lembur.count ?? 0)
+  return (pengajuan.count ?? 0) + (lembur.count ?? 0) + (offline.count ?? 0)
 }
 
 // Semua pengajuan + nama karyawannya
@@ -119,7 +120,7 @@ export async function ambilSemuaPengajuan() {
   const { supabase } = await siapkan()
   return ambil('pengajuan', supabase
     .from('pengajuan')
-    .select('id, jenis, tgl_mulai, tgl_selesai, alasan, status, created_at, karyawan(nama)')
+    .select('id, jenis, tgl_mulai, tgl_selesai, alasan, status, created_at, surat_path, karyawan(nama)')
     .order('created_at', { ascending: false }))
 }
 
@@ -130,6 +131,16 @@ export async function ambilLemburMenunggu() {
     .from('absensi')
     .select('id, tanggal, jam_pulang, menit_lembur, karyawan(nama)')
     .eq('lembur_status', 'pending')
+    .order('tanggal', { ascending: false }))
+}
+
+// Absen masuk offline yang belum dicek admin
+export async function ambilOfflineMenunggu() {
+  const { supabase } = await siapkan()
+  return ambil('absen offline', supabase
+    .from('absensi')
+    .select('id, tanggal, jam_masuk, masuk_diterima_pada, masuk_selisih_hp_menit, karyawan(nama)')
+    .eq('offline_status', 'pending')
     .order('tanggal', { ascending: false }))
 }
 

@@ -3,6 +3,7 @@ import StatusBadge from './StatusBadge.jsx'
 import { formatDurasi, formatJam, formatTanggal } from '../lib/waktu.js'
 import { hitungMenitKerja } from '../lib/rekap.js'
 
+const teksOffline = { pending: 'nunggu dicek', ok: 'disetujui', tolak: 'ditolak, pakai jam server' }
 const teksLembur = { pending: 'nunggu disetujui', ok: 'disetujui', tolak: 'ditolak' }
 
 // Kartu 1 hari dari kalender. Dipakai Riwayat (karyawan) & detail karyawan (admin).
@@ -15,6 +16,8 @@ export default function KartuHari({ h, children }) {
     h.menit_telat > 0 && `Telat ${h.menit_telat} mnt`,
     h.menit_lembur > 0 && `Lembur ${h.menit_lembur} mnt (${teksLembur[h.lembur_status]})`,
     h.di_luar_radius && `Di luar radius (${Math.max(h.jarak_masuk_meter ?? 0, h.jarak_pulang_meter ?? 0)} m)`,
+    h.offline_status && `Masuk offline (${teksOffline[h.offline_status]})`,
+    h.pulang_offline && 'Pulang offline',
     h.tutup_otomatis && 'Lupa pulang, ditutup otomatis',
     h.catatan_koreksi && `Dikoreksi admin: ${h.catatan_koreksi}`,
   ].filter(Boolean)

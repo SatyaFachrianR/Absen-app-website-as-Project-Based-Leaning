@@ -7,6 +7,9 @@ import { Briefcase, ChevronDown, ChevronRight, Clock, FileText, HelpCircle, LogO
 import Card from '../../../components/Card.jsx'
 import { useTheme } from '../../../context/ThemeContext.jsx'
 import { formatJamShift } from '../../../lib/waktu.js'
+import SaklarNotifikasi from '../../../components/SaklarNotifikasi.jsx'
+import { KUNCI_USER } from '../../../lib/antrean.js'
+import { matiinNotifikasi } from '../../../lib/notifikasi.js'
 import { createClient } from '../../../lib/supabase/client.js'
 
 // profil datang dari page.jsx (server), isinya baris karyawan + kantor + shift
@@ -17,6 +20,8 @@ export default function ProfilView({ profil }) {
 
   // Logout: hapus sesi di Supabase + cookie, terus balik ke /login
   async function keluar() {
+    localStorage.removeItem(KUNCI_USER) // halaman offline nggak bisa absen atas nama dia lagi
+    await matiinNotifikasi().catch(() => {}) // gagal pun logout tetap lanjut
     const supabase = createClient()
     await supabase.auth.signOut()
     router.push('/login')
@@ -69,6 +74,7 @@ export default function ProfilView({ profil }) {
             <span className={`h-5 w-5 rounded-full bg-ink transition ${theme === 'dark' ? 'translate-x-5' : ''}`} />
           </span>
         </button>
+        <SaklarNotifikasi />
         <Link href="/pengajuan" className="flex items-center gap-3 rounded-2xl p-3 text-left hover:bg-bg">
           <FileText size={18} /> <span className="font-medium">Izin, sakit & cuti</span>
           <ChevronRight size={18} className="ml-auto text-muted" />

@@ -10,6 +10,7 @@ import { createClient } from '../../../lib/supabase/client.js'
 import { formatDurasi, formatJam, formatJamShift } from '../../../lib/waktu.js'
 import { hitungMenitKerja } from '../../../lib/rekap.js'
 import { ambilLokasi } from '../../../lib/lokasi.js'
+import { tambahAntrean, useAntrean } from '../../../lib/antrean.js'
 
 // Halaman Absen.
 // Jam, telat, lembur & jarak ke outlet dihitung di DATABASE (function absen_masuk / absen_pulang),
@@ -29,25 +30,39 @@ export default function AbsenView({ profil, status }) {
 
   const jam = sekarang.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jakarta' })
 
+  // Absen offline yang belum kekirim ikut dihitung: server belum tau, tapi orangnya udah absen
+  const jenisNgantre = useAntrean(profil.id).filter((a) => !a.gagal).at(-1)?.jenis
+
   // Ada 3 kemungkinan kondisi hari ini
-  const udahMasuk = Boolean(absenHariIni)
-  const udahPulang = Boolean(absenHariIni?.jam_pulang)
+  const udahMasuk = Boolean(absenHariIni) || Boolean(jenisNgantre)
+  const udahPulang = Boolean(absenHariIni?.jam_pulang) || jenisNgantre === 'pulang'
   const jenis = udahMasuk ? 'pulang' : 'masuk'
 
   async function kirimAbsen() {
     setPesanError('')
     setLoading('lokasi')
+    const waktu = new Date().toISOString() // cuma kepakai kalau ternyata offline
     const lokasi = await ambilLokasi() // minta izin GPS, maksimal nunggu 10 detik
     setLoading('simpan')
     const supabase = createClient()
 
     // rpc = panggil function di database. Namanya tergantung kondisi.
-    const { data, error } = await supabase.rpc(jenis === 'masuk' ? 'absen_masuk' : 'absen_pulang', {
-      p_lat: lokasi.lat,
-      p_lng: lokasi.lng,
-    })
+    // Sinyal jelek bisa gantung lama, jadi nunggunya dibatesin 15 detik.
+    const { data, error, status: kode } = await supabase
+      .rpc(jenis === 'masuk' ? 'absen_masuk' : 'absen_pulang', { p_lat: lokasi.lat, p_lng: lokasi.lng })
+      .abortSignal(AbortSignal.timeout(15000))
 
     setLoading('')
+    // Kode 0 = nggak pernah nyampe server -> simpan di HP, dikirim nanti (lihat KirimAntrean).
+    // Kalau ternyata sempet nyampe, database nggak bakal nyatet dua kali.
+    if (error && kode === 0) {
+      try {
+        tambahAntrean({ userId: profil.id, jenis, waktu, lat: lokasi.lat, lng: lokasi.lng })
+      } catch {
+        setPesanError('Nggak ada internet, dan HP ini nggak ngizinin nyimpen data.')
+      }
+      return
+    }
     if (error) {
       setPesanError(error.message) // pesan dari database, contoh "Kamu udah absen masuk hari ini"
       return
