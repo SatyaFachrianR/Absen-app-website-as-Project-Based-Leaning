@@ -35,7 +35,14 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
     - Akun demo: karyawan.demo@hadir.test (Rina Demo) & admin.demo@hadir.test (Admin Demo). Password dikasih di chat & ditulis di halaman Notion panduan teknis.
     - Tes: unit (lib), SQL rollback (RLS/RPC), API supabase-js, E2E Playwright + Edge 39/39 lulus. Advisor: cuma warning yang disengaja (RPC security definer) + leaked password protection (fitur plan Pro).
     - Catatan Notion: halaman anak "Panduan teknis hadir." (per topik, bukan per cabang — permintaan user).
-  - SISA: deploy (butuh akun Vercel user), payroll/slip gaji (tabel ada, UI belum), hari libur nasional, admin bikin akun dari app, lupa password mandiri.
+  - Fase 2, 25 Des 2026 (dikerjain Claude; user pilih "Claude ngoding + dokumentasi", tujuan app: portofolio):
+    - Aturan dari user: upah Rp150.000/hari, telat −Rp5.000/menit, lembur Rp25.000/jam & harus disetujui, alpha nggak dibayar, rotasi shift mingguan, lupa pulang ditutup otomatis di jam shift tanpa lembur, libur diisi admin, cuti 12 hari/tahun, login nomor HP atau email, notifikasi, di luar radius tetap boleh tapi ditandai.
+    - Asumsi Claude (belum dikonfirmasi user): potongan telat maks upah sehari; sakit & cuti disetujui dibayar, izin & libur nggak; cuti dihitung hari kerja; absen pulang diterima sampai 6 jam setelah shift; notifikasi baru di dalam app (pengingat di Beranda, angka di menu Admin), belum push.
+    - Semua aturan ada di database: kalender(), rekap_gaji(), status_absen(), tutup_payroll(), sisa_cuti(), koreksi_absen(). Angka tarif di tabel pengaturan. src/lib/harian.js dihapus.
+    - Halaman baru: /gaji, /admin/{karyawan,karyawan/[id],jadwal,gaji,libur,outlet}. PWA: manifest.js, public/sw.js, offline.html.
+    - Tes: `npm test` 37 lulus (PGlite), E2E 45/45 di Postgres + PostgREST lokal. BELUM dites di Supabase asli.
+    - Dokumentasi: docs/PANDUAN-FASE-2.md (Notion & Supabase MCP putus waktu dikerjain).
+  - SISA: jalanin 2 migration fase 2 di Supabase, pasang SUPABASE_SECRET_KEY, matiin signup publik, pindahin dokumentasi ke Notion, deploy Vercel (butuh akun user). Nggak dikerjain: foto surat dokter, mode offline, push notification.
 - Target: 100% project selesai tanggal 30 Des 2026 (target lama 50% sebelum 13 Des 2026 sudah lewat).
 
 ## Design System
@@ -49,8 +56,8 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
 
 ## Stack & Level
 - Stack di repo sekarang: Next.js 16 (App Router, folder src/app) + React 19 + Tailwind CSS v4 (via PostCSS) + Lucide icons + Supabase (@supabase/ssr). JavaScript (bukan TypeScript).
-- Env di .env: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.
-- Platform: belum ditentukan (web / mobile / PWA).
+- Env di .env: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY (server aja, jangan pernah dikasih NEXT_PUBLIC_).
+- Platform: web + PWA.
 - Level user: beginner banget, belum pernah bikin backend. Masih lemah di function dan OOP. Lebih cepat belajar lewat praktik + hint.
 - Waktu belajar: tentatif, diusahakan minimal 1 jam per hari.
 
@@ -74,3 +81,4 @@ Tiap cabang dipecah jadi modul kecil. 1 modul = 1 sesi (±1–2 jam) dan hasilny
 - `npm run dev` — jalanin di http://localhost:3000
 - `npm run build` — bikin versi jadi
 - `npm start` — jalanin versi jadi
+- `npm test` — tes lib + database (PGlite, nggak nyentuh Supabase)
