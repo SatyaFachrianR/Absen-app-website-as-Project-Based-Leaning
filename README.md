@@ -51,4 +51,3 @@ Migration asli dijalanin di Postgres lokal (PGlite) di dalam Node, jadi tesnya n
 
 Catatan belajar: [docs/PANDUAN-FASE-2.md](docs/PANDUAN-FASE-2.md)
 "# Portofolio-OnHello-Act-1" 
-"# Portofolio-OnHello-Act-1" 
