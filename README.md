@@ -50,3 +50,4 @@ Migration asli dijalanin di Postgres lokal (PGlite) di dalam Node, jadi tesnya n
 - **Koordinat GPS dikirim dari HP, jadi masih bisa dipalsuin.** Lokasi dipakai buat nandain, bukan buat nolak.
 
 Catatan belajar: [docs/PANDUAN-FASE-2.md](docs/PANDUAN-FASE-2.md)
+"# Portofolio-OnHello-Act-1" 
